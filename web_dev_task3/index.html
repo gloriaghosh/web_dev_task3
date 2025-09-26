@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Web Project</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background-color: lightpink;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    h1, h2 {
+      font-family: "Times New Roman", serif;
+      font-weight: bold;
+    }
+
+    header {
+      background-color: deeppink;
+      color: white;
+      padding: 20px;
+      font-size: 24px;
+    }
+
+    .carousel {
+      position: relative;
+      max-width: 600px;
+      margin: 20px auto;
+    }
+
+    .carousel img {
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    .prev, .next {
+      cursor: pointer;
+      position: absolute;
+      top: 50%;
+      padding: 10px;
+      margin-top: -22px;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      background-color: deeppink;
+      border-radius: 50%;
+      border: none;
+    }
+
+    .prev { left: 0; }
+    .next { right: 0; }
+
+    .quiz, .jokes {
+      margin: 30px auto;
+      max-width: 600px;
+      padding: 20px;
+      border: 2px solid deeppink;
+      border-radius: 12px;
+      background-color: white;
+    }
+
+    .quiz button, .jokes button {
+      background-color: deeppink;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+    }
+
+    .quiz button.correct {
+      background-color: green !important;
+    }
+
+    .quiz button.wrong {
+      background-color: red !important;
+    }
+
+    .joke {
+      font-size: 18px;
+      margin: 15px 0;
+    }
+
+    .result {
+      font-size: 20px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Advanced Web Project <br>
+    Responsive • Carousel • Quiz • Weather & Jokes
+  </header>
+
+  
+  <section>
+    <h2>Image Carousel</h2>
+    <div class="carousel">
+      <img src="https://picsum.photos/id/1018/600/400" id="carousel-image">
+      <button class="prev" onclick="prevImage()">❮</button>
+      <button class="next" onclick="nextImage()">❯</button>
+    </div>
+  </section>
+
+
+  <section class="quiz">
+    <h2>Quiz Time</h2>
+    <div id="quiz-container"></div>
+    <div id="result-container"></div>
+  </section>
+
+  
+  <section class="jokes">
+    <h2>Jokes</h2>
+    <div class="joke" id="joke-container"></div>
+    <button onclick="nextJoke()">Next Joke</button>
+  </section>
+
+  <script>
+   
+    const images = [
+      "https://picsum.photos/id/1018/600/400",
+      "https://picsum.photos/id/1025/600/400",
+      "https://picsum.photos/id/1043/600/400",
+      "https://picsum.photos/id/1057/600/400"
+    ];
+    let currentImageIndex = 0;
+
+    function showImage(index) {
+      document.getElementById("carousel-image").src = images[index];
+    }
+
+    function prevImage() {
+      currentImageIndex = (currentImageIndex - 1 + images.length) % images.length;
+      showImage(currentImageIndex);
+    }
+
+    function nextImage() {
+      currentImageIndex = (currentImageIndex + 1) % images.length;
+      showImage(currentImageIndex);
+    }
+
+  
+    const quizzes = [
+      {
+        question: "Which language styles a webpage?",
+        options: ["HTML", "CSS", "Python", "C++"],
+        answer: "CSS"
+      },
+      {
+        question: "Which method is used to print output in JavaScript?",
+        options: ["console.log()", "print()", "echo()", "System.out.println()"],
+        answer: "console.log()"   
+      },
+      {
+        question: "Which symbol is used for IDs in CSS?",
+        options: [".", "#", "*", "&"],
+        answer: "#"
+      },
+      {
+        question: "Which keyword declares a variable in JavaScript?",
+        options: ["var", "def", "int", "String"],
+        answer: "var"
+      },
+      {
+        question: "Which company developed JavaScript?",
+        options: ["Google", "Microsoft", "Netscape", "Apple"],
+        answer: "Netscape"
+      }
+    ];
+
+    let currentQuiz = 0;
+    let score = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+
+    function loadQuiz() {
+      const container = document.getElementById("quiz-container");
+      const resultContainer = document.getElementById("result-container");
+      resultContainer.innerHTML = ""; 
+      if (currentQuiz < quizzes.length) {
+        const quiz = quizzes[currentQuiz];
+        container.innerHTML = `
+          <p><b>${quiz.question}</b></p>
+          ${quiz.options.map(opt => `<button onclick="checkAnswer(this, '${opt}')">${opt}</button>`).join("")}
+        `;
+      } else {
+        showResults();
+      }
+    }
+
+    function checkAnswer(button, selected) {
+      const correct = quizzes[currentQuiz].answer;
+      if (selected === correct) {
+        button.classList.add("correct");
+        score++;
+        correctAnswers++;
+      } else {
+        button.classList.add("wrong");
+        wrongAnswers++;
+      }
+
+  
+      setTimeout(() => {
+        currentQuiz++;
+        loadQuiz();
+      }, 1000);
+    }
+
+    function showResults() {
+      const container = document.getElementById("quiz-container");
+      container.innerHTML = "";
+      const resultContainer = document.getElementById("result-container");
+      resultContainer.innerHTML = `
+        <div class="result">
+          🎉 Quiz Completed! <br>
+          ✅ Correct: ${correctAnswers} <br>
+          ❌ Wrong: ${wrongAnswers} <br>
+          📊 Score: ${score} / ${quizzes.length}
+        </div>
+        <button onclick="restartQuiz()">Play Again</button>
+      `;
+    }
+
+    function restartQuiz() {
+      currentQuiz = 0;
+      score = 0;
+      correctAnswers = 0;
+      wrongAnswers = 0;
+      loadQuiz();
+    }
+
+   
+    const jokes = [
+      "Why don’t programmers like nature? Too many bugs!",
+      "Why do Java developers wear glasses? Because they don’t see sharp!",
+      "What do you call 8 hobbits? A hobbyte.",
+      "Why was the JavaScript developer sad? Because they didn’t Node how to Express themselves.",
+      "What’s a programmer’s favorite hangout place? Foo Bar."
+    ];
+    let currentJoke = 0;
+
+    function loadJoke() {
+      document.getElementById("joke-container").textContent = jokes[currentJoke];
+    }
+
+    function nextJoke() {
+      currentJoke = (currentJoke + 1) % jokes.length;
+      loadJoke();
+    }
+
+  
+    loadQuiz();
+    loadJoke();
+  </script>
+</body>
+</html>
